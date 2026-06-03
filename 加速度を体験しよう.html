@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>加速度を体験しよう！【物理学講座②加速度】</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0f0f24; color: #e0e0ff; font-family: 'Segoe UI','Yu Gothic UI','Meiryo UI',sans-serif; min-height: 100vh; font-size: 16px; }
+
+#title-bar { background: linear-gradient(135deg, #141440 0%, #1a1a56 50%, #141440 100%); border-bottom: 2px solid #4455bb; color: #ccccff; font-size: 22px; font-weight: bold; text-align: center; padding: 16px 20px; letter-spacing: 0.5px; }
+
+#tabs { display: flex; background: #131330; border-bottom: 1px solid #363672; }
+.tab-btn { flex: 1; padding: 14px 8px; background: transparent; color: #8888bb; border: none; cursor: pointer; font-size: 15px; font-family: inherit; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; font-weight: 500; }
+.tab-btn:hover { color: #bbbbff; background: #191936; }
+.tab-btn.active { color: #e0e0ff; border-bottom: 3px solid #4488ff; background: #191936; font-weight: bold; }
+
+#tab-desc { background: #111528; border-bottom: 1px solid #262656; padding: 14px 26px; font-size: 15px; line-height: 1.8; }
+#tab-desc .dtitle { color: #7799ff; font-weight: bold; font-size: 19px; margin-bottom: 6px; }
+#tab-desc .dbody  { color: #bbbbdd; font-size: 15px; }
+#tab-desc .dgraph { color: #66bbee; font-size: 14px; background: #0d1830; border-left: 3px solid #4488cc; padding: 8px 14px; margin-top: 8px; border-radius: 0 4px 4px 0; }
+#tab-desc .dhow   { color: #6688bb; font-size: 14px; margin-top: 8px; }
+
+#content { padding: 18px; max-width: 1020px; margin: 0 auto; }
+.mode { display: none; }
+.mode.active { display: block; }
+
+/* ── CAR TABS COMMON ── */
+.car-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.ctrl-label { color: #8888bb; font-size: 15px; }
+.ctrl-val { font-weight: bold; color: #e0e0ff; min-width: 48px; text-align: center; font-size: 15px; font-family: 'Consolas', monospace; }
+.pm-btn { width: 32px; height: 32px; background: #222248; border: 1px solid #484880; color: #aaaaff; font-size: 18px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+.pm-btn:hover { background: #363672; }
+.start-btn { padding: 11px 30px; background: linear-gradient(135deg, #1a3a1a, #224422); border: 1px solid #2a6a2a; color: #66ff88; font-size: 16px; font-weight: bold; font-family: inherit; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+.start-btn:hover { background: #254a25; }
+.start-btn:disabled { opacity: 0.38; cursor: default; }
+.run-status { font-size: 13px; color: #8888aa; }
+.graph-row { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+.graph-wrap { flex: 1; min-width: 260px; }
+.graph-label { font-size: 14px; font-weight: 500; color: #8888bb; margin-bottom: 5px; text-align: center; }
+.run-legend { display: flex; gap: 18px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
+
+/* ── TAB 3 (baseball) ── */
+#mode3-layout { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+#calc3 { flex: 0 0 310px; min-height: 380px; background: #141440; border-left: 2px solid #363672; padding: 20px; font-size: 14px; line-height: 1.7; }
+.calc-placeholder { color: #6666aa; font-style: italic; margin-top: 40px; text-align: center; }
+.calc-divider { border: none; border-top: 1px solid #363672; margin: 10px 0; }
+.calc-section { margin-bottom: 8px; }
+.calc-label { color: #8888bb; font-size: 13px; }
+.calc-val { font-family: 'Consolas','Courier New',monospace; font-size: 14px; }
+.calc-result { font-size: 24px; font-weight: bold; color: #ffdd44; text-shadow: 0 0 12px #ffdd44aa; display: block; margin: 6px 0 2px; }
+.calc-result-sub { font-size: 14px; color: #ccaa44; }
+.reset-btn { display: block; width: 100%; margin-top: 14px; padding: 11px; background: #222248; border: 1px solid #484880; color: #aaaaff; font-size: 15px; font-family: inherit; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+.reset-btn:hover { background: #363672; color: #fff; }
+.play-btn { padding: 11px 28px; background: #1a3a1a; border: 1px solid #2a6a2a; color: #66ff88; font-size: 15px; font-family: inherit; cursor: pointer; border-radius: 4px; transition: all 0.2s; margin-bottom: 12px; display: inline-block; }
+.play-btn:hover { background: #254a25; }
+.play-btn:disabled { opacity: 0.38; cursor: default; }
+#c3-hint { margin-top: 10px; color: #8888bb; font-size: 14px; text-align: center; line-height: 1.6; }
+
+/* ── TAB 4 (planets) ── */
+#mode4-layout { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin-top: 4px; }
+.planet-card { background: #141440; border: 1px solid #363672; border-radius: 6px; padding: 12px 14px; margin-bottom: 9px; }
+.planet-card-name { font-weight: bold; font-size: 15px; margin-bottom: 5px; }
+.planet-card-g { font-family: 'Consolas',monospace; font-size: 14px; color: #ccddff; }
+.planet-card-cmp { font-size: 13px; color: #7777aa; margin-top: 4px; }
+.gbar-wrap { margin-top: 6px; background: #222248; border-radius: 3px; height: 7px; overflow: hidden; }
+.gbar { height: 7px; border-radius: 3px; }
+
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2a1a1a; border: 1px solid #aa4444; color: #ffaaaa; padding: 12px 28px; border-radius: 20px; font-size: 15px; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="title-bar">加速度を体験しよう！【物理学講座②加速度】</div>
+
+<div id="tabs">
+  <button class="tab-btn active"  onclick="switchTab(1)">① 等速度運動</button>
+  <button class="tab-btn"         onclick="switchTab(2)">② 等加速度運動</button>
+  <button class="tab-btn"         onclick="switchTab(3)">③ 加速度を測ろう</button>
+  <button class="tab-btn"         onclick="switchTab(4)">④ 惑星と重力加速度</button>
+</div>
+
+<div id="tab-desc">
+  <div class="dtitle" id="desc-title"></div>
+  <div class="dbody"  id="desc-body"></div>
+  <div class="dgraph" id="desc-graph"></div>
+  <div class="dhow"   id="desc-how"></div>
+</div>
+
+<div id="content">
+
+  <!-- ① 等速度運動 -->
+  <div id="mode1" class="mode active">
+    <div class="car-controls">
+      <span class="ctrl-label">速度 v₀ ：</span>
+      <button class="pm-btn" onclick="adjT1(-5)">−</button>
+      <span class="ctrl-val" id="t1-vdisp">20</span>
+      <span class="ctrl-label">m/s</span>
+      <button class="pm-btn" onclick="adjT1(+5)">＋</button>
+      <button class="start-btn" id="t1-start" onclick="startT1()">▶ スタート</button>
+      <span class="run-status" id="t1-status"></span>
+    </div>
+    <canvas id="c-t1-car" width="700" height="110" style="display:block;border-radius:4px;"></canvas>
+    <div class="run-legend" id="t1-legend"></div>
+    <div class="graph-row">
+      <div class="graph-wrap">
+        <div class="graph-label">位置 x と時間 t のグラフ（x-t グラフ）</div>
+        <canvas id="c-t1-xt" width="340" height="210" style="display:block;border-radius:4px;"></canvas>
+      </div>
+      <div class="graph-wrap">
+        <div class="graph-label">速度 v と時間 t のグラフ（v-t グラフ）</div>
+        <canvas id="c-t1-vt" width="340" height="210" style="display:block;border-radius:4px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 等加速度運動 -->
+  <div id="mode2" class="mode">
+    <div class="car-controls">
+      <span class="ctrl-label">加速度 a ：</span>
+      <button class="pm-btn" onclick="adjT2(-1)">−</button>
+      <span class="ctrl-val" id="t2-adisp">3</span>
+      <span class="ctrl-label">m/s²</span>
+      <button class="pm-btn" onclick="adjT2(+1)">＋</button>
+      <button class="start-btn" id="t2-start" onclick="startT2()">▶ スタート</button>
+      <span class="run-status" id="t2-status"></span>
+    </div>
+    <canvas id="c-t2-car" width="700" height="110" style="display:block;border-radius:4px;"></canvas>
+    <div class="run-legend" id="t2-legend"></div>
+    <div class="graph-row">
+      <div class="graph-wrap">
+        <div class="graph-label">位置 x と時間 t のグラフ（x-t グラフ）</div>
+        <canvas id="c-t2-xt" width="340" height="210" style="display:block;border-radius:4px;"></canvas>
+      </div>
+      <div class="graph-wrap">
+        <div class="graph-label">速度 v と時間 t のグラフ（v-t グラフ）</div>
+        <canvas id="c-t2-vt" width="340" height="210" style="display:block;border-radius:4px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 加速度を測ろう -->
+  <div id="mode3" class="mode">
+    <button class="play-btn" id="btn-start3" onclick="startAnim3()">▶ ボールを打つ！</button>
+    <div id="mode3-layout">
+      <div>
+        <canvas id="c3" width="580" height="380" style="display:block;border-radius:4px;cursor:crosshair;"></canvas>
+        <div id="c3-hint">「ボールを打つ！」を押してスタートしよう</div>
+      </div>
+      <div id="calc3">
+        <div class="calc-placeholder" id="calc3-ph">2点を選ぶと<br>計算結果が表示されます</div>
+        <div id="calc3-res" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 惑星と重力加速度 -->
+  <div id="mode4" class="mode">
+    <button class="play-btn" id="btn-start4" onclick="startAnim4()">▶ 全惑星でボールを打つ！</button>
+    <div id="mode4-layout">
+      <canvas id="c4" width="720" height="330" style="display:block;border-radius:4px;"></canvas>
+      <div id="planet-info" style="flex:1;min-width:220px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">もう少し離れた点を選んでね</div>
+
+<script>
+// ── CONSTANTS ──
+const VY0 = 22.5, VX0 = 38.97, G_EARTH = 9.8;
+const PLANETS = {
+  jupiter: { g: 24.79, name: '🟠 木星', color: '#ffaa44' },
+  earth:   { g: 9.8,   name: '🌍 地球', color: '#4488ff' },
+  venus:   { g: 8.87,  name: '🌕 金星', color: '#ddcc44' },
+  mars:    { g: 3.72,  name: '🔴 火星', color: '#ff6644' },
+  moon:    { g: 1.62,  name: '🌙 月',   color: '#aaaacc' }
+};
+const RUN_COLORS = ['#4488ff', '#ffaa44'];
+
+// ── TAB DESCRIPTIONS ──
+const DESCS = [null,
+  { title: '① 等速度運動：速度が一定のとき、位置はどう変わる？',
+    body:  '速度が変わらない運動を「等速度運動」といいます。速度が速いほど位置が早く変わりますが、速度自体は変化しません。',
+    graph: '📊 グラフの見方｜x-t グラフ（位置と時間）→ 右上がりの直線。傾きが速度で、速いほど急な直線になる。v-t グラフ（速度と時間）→ 水平な直線。速度が変化しないので一定の高さをキープ。2本並べると速度の違いが一目瞭然！',
+    how:   '操作方法 ▶ 速度を設定して「スタート」を押そう。速度を変えて2回実行すると、グラフが重なって違いが比べられます（2回後は自動リセット）。' },
+  { title: '② 等加速度運動：一定の力で加速すると、速度・位置はどう変わる？',
+    body:  '加速度が一定の運動を「等加速度運動」といいます。踏み続けるアクセルのように、毎秒同じペースで速くなります。加速度が大きいほど速く・遠くまで進みます。',
+    graph: '📊 グラフの見方｜v-t グラフ → 右上がりの直線。傾きが加速度。加速度が大きいほど急な直線になる。x-t グラフ → 上に曲がる放物線。速くなるにつれ同じ時間でより遠くへ。2回実行すると加速度の差がくっきり見える！',
+    how:   '操作方法 ▶ 加速度を設定して「スタート」を押そう。加速度を変えてもう一度実行して、グラフの違いを比べてみましょう（2回後は自動リセット）。' },
+  { title: '③ 加速度を測ろう：ホームランボールの軌跡から重力加速度を計算しよう',
+    body:  'ボールが空中にある間、上下方向には重力だけが働いています。軌跡上の2点を選んで「速度の変化 ÷ 経過時間」を計算すると、重力加速度 g ≈ 9.8 m/s² が求まります。',
+    graph: '📊 ポイント｜どこの2点を選んでも、計算結果は常に g ≈ 9.8 m/s² になる！これが「重力加速度が一定」の証明。上の方の点ほど速度が遅く、下の方ほど速い → 均等に加速している。',
+    how:   '操作方法 ▶ 「ボールを打つ！」でボールを飛ばします。軌跡が表示されたら、上側の点と下側の点をそれぞれクリックして2点を選んでください。' },
+  { title: '④ 惑星と重力加速度：重力加速度が違うと、ボールの飛び方はこんなに変わる！',
+    body:  '地球・月・火星・木星では重力加速度 g の値が大きく異なります。g が小さいほどボールは遠く・高く・長く飛びます。月の g は地球の約 1/6 なので、飛距離は約6倍にもなります！',
+    graph: '📊 グラフの見方｜棒グラフで各惑星の g を比較。月（1.6）< 火星（3.7）< 金星（8.9）< 地球（9.8）< 木星（24.8）。g が2倍になると飛距離は半分に。g が1/6になると飛距離は6倍！ → ボールの軌跡を見れば一目でわかる。',
+    how:   '操作方法 ▶ 「ボールを打つ！」を押すと5つの星で同時にボールが飛びます。それぞれの軌跡の違いと、右側の数値を見比べてみましょう。' }
+];
+
+function switchTab(n) {
+  document.querySelectorAll('.mode').forEach(function(m) { m.classList.remove('active'); });
+  document.getElementById('mode' + n).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(function(b, i) { b.classList.toggle('active', i + 1 === n); });
+  const d = DESCS[n];
+  document.getElementById('desc-title').textContent = d.title;
+  document.getElementById('desc-body').textContent  = d.body;
+  document.getElementById('desc-graph').textContent = d.graph || '';
+  document.getElementById('desc-how').textContent   = d.how;
+  if (n === 1) { drawT1(); }
+  if (n === 2) { drawT2(); }
+  if (n === 3) { drawScene3(); updateCalc3(); }
+  if (n === 4) { drawScene4(0); buildPlanetInfo(); }
+}
+
+// ══════════════════════════════════════════════════════
+// ① 等速度運動
+// ══════════════════════════════════════════════════════
+const T1 = { v: 20, runs: [], running: false, simT: 0, animId: null,
+             DUR: 6, VMAX: 40, XMAX: 240, CX0: 42, CW: 614 };
+
+function adjT1(dv) {
+  if (T1.running) return;
+  T1.v = Math.max(5, Math.min(T1.VMAX, T1.v + dv));
+  document.getElementById('t1-vdisp').textContent = T1.v;
+}
+
+function startT1() {
+  if (T1.running) return;
+  if (T1.runs.length >= 2) T1.runs = [];
+  T1.running = true;
+  T1.simT = 0;
+  document.getElementById('t1-start').disabled = true;
+  const run = { v: T1.v, pts: [], color: RUN_COLORS[T1.runs.length] };
+  T1.runs.push(run);
+  const dt = 1 / 60;
+  function tick() {
+    T1.simT = Math.min(T1.simT + dt, T1.DUR);
+    run.pts.push({ t: T1.simT, x: run.v * T1.simT });
+    drawT1();
+    if (T1.simT < T1.DUR) {
+      T1.animId = requestAnimationFrame(tick);
+    } else {
+      T1.running = false;
+      document.getElementById('t1-start').disabled = false;
+      updateT1Status();
+    }
+  }
+  T1.animId = requestAnimationFrame(tick);
+  updateT1Status();
+}
+
+function updateT1Status() {
+  const el = document.getElementById('t1-status');
+  if (T1.runs.length === 0) { el.textContent = ''; return; }
+  if (T1.running) { el.textContent = '記録中...'; return; }
+  el.textContent = T1.runs.length === 1
+    ? '1回目記録済み。速度を変えてもう一度実行すると重ねて比べられます。'
+    : '2回記録済み。次の実行でリセットされます。';
+}
+
+function drawT1() {
+  drawCarCanvas('c-t1-car', T1, function(r, t) { return r.v * t; }, 'v', 'v₀ = ');
+  // x-t graph
+  drawGraph('c-t1-xt', T1.runs, T1.DUR, T1.XMAX, 'x（m）', 't（s）',
+    function(r) { return r.pts; });
+  // v-t graph: flat line per run
+  drawGraph('c-t1-vt', T1.runs, T1.DUR, T1.VMAX, 'v（m/s）', 't（s）',
+    function(r) { return r.pts.length ? [{ t: 0, x: r.v }, { t: r.pts[r.pts.length-1].t, x: r.v }] : []; });
+  updateLegend('t1-legend', T1.runs, 'v₀ = ', ' m/s', 'v');
+}
+
+// ══════════════════════════════════════════════════════
+// ② 等加速度運動
+// ══════════════════════════════════════════════════════
+const T2 = { a: 3, runs: [], running: false, simT: 0, animId: null,
+             DUR: 6, AMAX: 8, XMAX: 150, CX0: 42, CW: 614 };
+
+function adjT2(da) {
+  if (T2.running) return;
+  T2.a = Math.max(1, Math.min(T2.AMAX, T2.a + da));
+  document.getElementById('t2-adisp').textContent = T2.a;
+}
+
+function startT2() {
+  if (T2.running) return;
+  if (T2.runs.length >= 2) T2.runs = [];
+  T2.running = true;
+  T2.simT = 0;
+  document.getElementById('t2-start').disabled = true;
+  const run = { a: T2.a, pts: [], color: RUN_COLORS[T2.runs.length] };
+  T2.runs.push(run);
+  const dt = 1 / 60;
+  function tick() {
+    T2.simT = Math.min(T2.simT + dt, T2.DUR);
+    run.pts.push({ t: T2.simT, x: 0.5 * run.a * T2.simT * T2.simT });
+    drawT2();
+    if (T2.simT < T2.DUR) {
+      T2.animId = requestAnimationFrame(tick);
+    } else {
+      T2.running = false;
+      document.getElementById('t2-start').disabled = false;
+      updateT2Status();
+    }
+  }
+  T2.animId = requestAnimationFrame(tick);
+  updateT2Status();
+}
+
+function updateT2Status() {
+  const el = document.getElementById('t2-status');
+  if (T2.runs.length === 0) { el.textContent = ''; return; }
+  if (T2.running) { el.textContent = '記録中...'; return; }
+  el.textContent = T2.runs.length === 1
+    ? '1回目記録済み。加速度を変えてもう一度実行すると重ねて比べられます。'
+    : '2回記録済み。次の実行でリセットされます。';
+}
+
+function drawT2() {
+  drawCarCanvas('c-t2-car', T2, function(r, t) { return 0.5 * r.a * t * t; }, 'a', 'a = ');
+  // x-t graph
+  drawGraph('c-t2-xt', T2.runs, T2.DUR, T2.XMAX, 'x（m）', 't（s）',
+    function(r) { return r.pts; });
+  // v-t graph: v = a*t per run
+  const T2_VMAX = T2.AMAX * T2.DUR; // 48 → round to 50
+  drawGraph('c-t2-vt', T2.runs, T2.DUR, 50, 'v（m/s）', 't（s）',
+    function(r) { return r.pts.map(function(p) { return { t: p.t, x: r.a * p.t }; }); });
+  updateLegend('t2-legend', T2.runs, 'a = ', ' m/s²', 'a');
+}
+
+// ── SHARED CAR CANVAS DRAWING ──
+function drawCarCanvas(canvasId, Tn, xFn, paramKey, labelPrefix) {
+  const cvs = document.getElementById(canvasId);
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height, GND = 80;
+
+  // Sky
+  const sky = ctx.createLinearGradient(0, 0, 0, GND);
+  sky.addColorStop(0, '#0a1a3a'); sky.addColorStop(1, '#0d2a55');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, GND);
+  // Road
+  ctx.fillStyle = '#252525'; ctx.fillRect(0, GND, W, H - GND);
+  ctx.fillStyle = '#333'; ctx.fillRect(0, GND, W, 4);
+  // Center line
+  ctx.strokeStyle = '#ffdd44'; ctx.lineWidth = 2; ctx.setLineDash([22, 14]);
+  ctx.beginPath(); ctx.moveTo(0, GND + (H - GND) / 2); ctx.lineTo(W, GND + (H - GND) / 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (Tn.runs.length === 0) {
+    // Idle: car at start
+    drawCar(ctx, Tn.CX0, GND, '#4455aa');
+    // Helper text
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, 26);
+    ctx.fillStyle = '#8888cc'; ctx.font = '13px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText('速度を設定して「スタート」を押しましょう', W / 2, 17);
+    return;
+  }
+
+  for (let i = 0; i < Tn.runs.length; i++) {
+    const r = Tn.runs[i];
+    const isLatest = Tn.running && i === Tn.runs.length - 1;
+    const t = isLatest ? Tn.simT : Tn.DUR;
+    const xPhys = xFn(r, t);
+    const carX = Tn.CX0 + Math.min(xPhys / Tn.XMAX, 1) * Tn.CW;
+    const isGhost = !isLatest;
+
+    ctx.save();
+    if (isGhost) ctx.globalAlpha = 0.5;
+    drawCar(ctx, carX, GND, r.color);
+    ctx.fillStyle = r.color;
+    ctx.shadowColor = isGhost ? 'transparent' : r.color;
+    ctx.shadowBlur = isGhost ? 0 : 8;
+    ctx.font = (isGhost ? '' : 'bold ') + '13px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(labelPrefix + r[paramKey] + (paramKey === 'v' ? ' m/s' : ' m/s²'), carX, GND - 38);
+    ctx.restore();
+
+    // Live velocity for accelerating car
+    if (isLatest && paramKey === 'a') {
+      const vNow = r.a * t;
+      ctx.fillStyle = '#aaaacc'; ctx.font = '12px Segoe UI'; ctx.textAlign = 'center';
+      ctx.fillText('v = ' + vNow.toFixed(1) + ' m/s', carX, GND - 22);
+    }
+  }
+}
+
+function drawCar(ctx, cx, groundY, color) {
+  const W = 58, HB = 14, HC = 16;
+  const x0 = cx - W / 2, yBody = groundY - HB - 6, yCab = groundY - HB - HC - 6;
+  ctx.save();
+  // Body
+  ctx.fillStyle = color;
+  if (ctx.roundRect) ctx.roundRect(x0, yBody, W, HB, 3);
+  else ctx.rect(x0, yBody, W, HB);
+  ctx.fill();
+  // Cabin
+  if (ctx.roundRect) ctx.roundRect(x0 + 8, yCab, W - 16, HC + 2, [4, 4, 0, 0]);
+  else ctx.rect(x0 + 8, yCab, W - 16, HC + 2);
+  ctx.fill();
+  // Windows
+  ctx.fillStyle = '#08122a';
+  ctx.fillRect(x0 + 11, yCab + 3, 14, HC - 5);
+  ctx.fillRect(x0 + 30, yCab + 3, 13, HC - 5);
+  // Wheels
+  [x0 + 12, x0 + W - 12].forEach(function(wx) {
+    ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(wx, groundY - 5, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#555';    ctx.beginPath(); ctx.arc(wx, groundY - 5, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#aaa';    ctx.beginPath(); ctx.arc(wx, groundY - 5, 1.5, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawGraph(canvasId, runs, tMax, yMax, yAxisLabel, xAxisLabel, ptsFn) {
+  const cvs = document.getElementById(canvasId);
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  const PAD = { l: 48, r: 14, t: 14, b: 36 };
+  const pw = W - PAD.l - PAD.r, ph = H - PAD.t - PAD.b;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0d0d28'; ctx.fillRect(0, 0, W, H);
+
+  const tx = function(t) { return PAD.l + (t / tMax) * pw; };
+  const ty = function(y) { return PAD.t + ph - (Math.max(0, y) / yMax) * ph; };
+
+  // Grid lines
+  const TG = 6, YG = 4;
+  ctx.lineWidth = 0.8; ctx.strokeStyle = '#262650';
+  for (let i = 0; i <= TG; i++) { const x = tx(tMax * i / TG); ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, PAD.t + ph); ctx.stroke(); }
+  for (let i = 0; i <= YG; i++) { const y = ty(yMax * i / YG); ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(PAD.l + pw, y); ctx.stroke(); }
+
+  // Tick labels
+  ctx.fillStyle = '#8888bb'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  for (let i = 0; i <= TG; i++) {
+    ctx.fillText((tMax * i / TG).toFixed(0), tx(tMax * i / TG), PAD.t + ph + 14);
+  }
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= YG; i++) {
+    ctx.fillText((yMax * i / YG).toFixed(0), PAD.l - 4, ty(yMax * i / YG) + 3);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#4a4a9a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.l, PAD.t); ctx.lineTo(PAD.l, PAD.t + ph); ctx.lineTo(PAD.l + pw, PAD.t + ph); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#8888bb'; ctx.font = '12px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText(xAxisLabel, PAD.l + pw / 2, H - 3);
+  ctx.save(); ctx.translate(11, PAD.t + ph / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yAxisLabel, 0, 0); ctx.restore();
+
+  // Data lines
+  for (const run of runs) {
+    const pts = ptsFn(run);
+    if (!pts || pts.length < 2) continue;
+    ctx.save();
+    ctx.strokeStyle = run.color; ctx.lineWidth = 2.5;
+    ctx.shadowColor = run.color; ctx.shadowBlur = 7;
+    ctx.beginPath();
+    pts.forEach(function(p, i) { i === 0 ? ctx.moveTo(tx(p.t), ty(p.x)) : ctx.lineTo(tx(p.t), ty(p.x)); });
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function updateLegend(id, runs, prefix, suffix, key) {
+  document.getElementById(id).innerHTML = runs.map(function(r, i) {
+    return '<span style="display:flex;align-items:center;gap:5px;">' +
+      '<span style="display:inline-block;width:22px;height:3px;border-radius:2px;background:' + r.color + ';"></span>' +
+      '<span style="color:' + r.color + '">' + (i + 1) + '回目：' + prefix + r[key] + suffix + '</span></span>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// ③ 加速度を測ろう (baseball)
+// ══════════════════════════════════════════════════════
+const M3 = { X0: 60, GND: 320, SX: 2.8, SY: 10.5, g: 9.8 };
+M3.T = 2 * VY0 / M3.g;
+function arcX3(t) { return M3.X0 + VX0 * t * M3.SX; }
+function arcY3(t) { return M3.GND - (VY0 * t - 0.5 * M3.g * t * t) * M3.SY; }
+
+let pts3 = [], pulse3 = null, anim3State = 'idle', anim3t = 0, anim3Id = null;
+
+function startAnim3() {
+  if (anim3State === 'animating') return;
+  pts3 = []; anim3State = 'animating'; anim3t = 0;
+  document.getElementById('btn-start3').disabled = true;
+  document.getElementById('c3-hint').textContent = 'ボールが飛んでいます…';
+  updateCalc3();
+  const dt = 1 / 60;
+  function tick() {
+    anim3t = Math.min(anim3t + dt, M3.T);
+    drawScene3();
+    if (anim3t < M3.T) {
+      anim3Id = requestAnimationFrame(tick);
+    } else {
+      anim3State = 'interactive';
+      drawScene3();
+      document.getElementById('btn-start3').disabled = false;
+      document.getElementById('c3-hint').textContent = '軌跡の上をクリックして2点を選ぼう（離れた点を選ぶと分かりやすい）';
+    }
+  }
+  anim3Id = requestAnimationFrame(tick);
+}
+
+function drawScene3() {
+  const ctx = document.getElementById('c3').getContext('2d');
+  const W = 580, H = 380, GND = M3.GND;
+
+  const sky = ctx.createLinearGradient(0, 0, 0, GND);
+  sky.addColorStop(0, '#04040f'); sky.addColorStop(1, '#0d1a35');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, GND);
+
+  ctx.fillStyle = '#fff';
+  [[35,22],[92,11],[158,42],[228,17],[298,33],[376,9],[430,47],[508,21],[548,36],[74,58],[182,52],[345,63]].forEach(function(s) {
+    ctx.beginPath(); ctx.arc(s[0], s[1], 0.7, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Stands
+  const stX = 470;
+  ctx.fillStyle = '#10101e'; ctx.fillRect(stX, 30, W - stX, GND - 30);
+  for (let row = 0; row < Math.floor((GND - 80) / 22); row++) {
+    const ry = GND - 50 - row * 22, rx = stX + row * 3;
+    ctx.fillStyle = row % 2 === 0 ? '#1a1d38' : '#1e2244'; ctx.fillRect(rx, ry, W - rx, 21);
+    for (let ci = rx + 6; ci < W - 4; ci += 13) {
+      ctx.fillStyle = ['#334466','#2a3a5a','#3a4a66','#445577','#223355'][(ci + row) % 5];
+      ctx.beginPath(); ctx.arc(ci, ry + 8, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#223388'; ctx.fillRect(stX - 8, GND - 48, W - stX + 8, 48);
+  ctx.fillStyle = '#3355cc'; ctx.fillRect(stX - 8, GND - 48, W - stX + 8, 5);
+  ctx.save(); ctx.fillStyle = '#ffdd44'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+  ctx.shadowColor = '#ffdd44'; ctx.shadowBlur = 6;
+  ctx.fillText('HR', stX + 30, GND - 20); ctx.shadowBlur = 0;
+  ctx.fillStyle = '#aabbff'; ctx.font = '11px Arial'; ctx.fillText('121m', stX + 30, GND - 8); ctx.restore();
+
+  drawLightPole(ctx, 130, GND); drawLightPole(ctx, 430, GND);
+
+  const g3 = ctx.createLinearGradient(0, GND, 0, H);
+  g3.addColorStop(0, '#1e4010'); g3.addColorStop(1, '#0d2005');
+  ctx.fillStyle = g3; ctx.fillRect(0, GND, stX, H - GND);
+  ctx.fillStyle = '#1a3a0a'; ctx.fillRect(0, GND, stX, 3);
+  ctx.fillStyle = '#3a2510'; ctx.beginPath(); ctx.ellipse(M3.X0 + 30, GND + 2, 55, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4a3218'; ctx.beginPath(); ctx.ellipse(M3.X0 + 160, GND, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+  drawTinyPitcher(ctx, M3.X0 + 160, GND);
+  ctx.save(); ctx.fillStyle = '#eeeeee';
+  ctx.beginPath(); ctx.moveTo(M3.X0-8,GND-2); ctx.lineTo(M3.X0+8,GND-2); ctx.lineTo(M3.X0+10,GND+4); ctx.lineTo(M3.X0,GND+8); ctx.lineTo(M3.X0-10,GND+4); ctx.closePath(); ctx.fill(); ctx.restore();
+  drawBatter(ctx, M3.X0 + 2, GND);
+
+  if (anim3State === 'idle') {
+    ctx.save(); ctx.shadowColor = '#ffaa44'; ctx.shadowBlur = 12; ctx.fillStyle = '#f5f5f0';
+    ctx.beginPath(); ctx.arc(M3.X0, GND - 5, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, 28);
+    ctx.fillStyle = '#aaaacc'; ctx.font = '14px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText('「ボールを打つ！」を押してスタートしよう', W / 2, 19);
+    return;
+  }
+
+  const tDraw = anim3State === 'animating' ? anim3t : M3.T;
+  ctx.save(); ctx.strokeStyle = '#ffaa44'; ctx.lineWidth = 2;
+  ctx.shadowColor = '#ffaa44'; ctx.shadowBlur = 6; ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  for (let i = 0; i <= 200; i++) { const t = tDraw * i / 200; i === 0 ? ctx.moveTo(arcX3(t), arcY3(t)) : ctx.lineTo(arcX3(t), arcY3(t)); }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#ffcc66'; ctx.shadowBlur = 4;
+  for (let i = 0; i * 0.1 <= tDraw; i++) { const t = i * 0.1; ctx.beginPath(); ctx.arc(arcX3(t), arcY3(t), 2.5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+
+  if (anim3State === 'animating') {
+    ctx.save(); ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 18; ctx.fillStyle = '#f5f5f0';
+    ctx.beginPath(); ctx.arc(arcX3(anim3t), arcY3(anim3t), 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    return;
+  }
+
+  // Interactive
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, 28);
+  ctx.fillStyle = '#aaaacc'; ctx.font = '14px Segoe UI'; ctx.textAlign = 'center';
+  const msg3 = pts3.length === 0 ? '軌跡の上をクリックして1点目を選ぼう' : pts3.length === 1 ? 'もう1点選んでね（離れた点がわかりやすい）' : '';
+  if (msg3) ctx.fillText(msg3, W / 2, 19);
+
+  const c3cols = ['#4488ff', '#ff8844'], c3labs = ['A', 'B'];
+  pts3.forEach(function(pt, i) {
+    const pulse = pulse3 && pulse3.idx === i ? pulse3.r : 0;
+    drawGlowDot(ctx, pt.x, pt.y, 10, c3cols[i], pulse);
+    drawVyArrow(ctx, pt.x, pt.y, pt.vy, c3cols[i]);
+    drawPointTag(ctx, pt.x, pt.y, '点' + c3labs[i], pt.t, pt.vy, c3cols[i], W);
+  });
+}
+
+function updateCalc3() {
+  const ph = document.getElementById('calc3-ph'), res = document.getElementById('calc3-res');
+  if (pts3.length < 2) {
+    ph.style.display = ''; res.style.display = 'none';
+    ph.innerHTML = pts3.length === 1
+      ? '1点目を選択しました<br><span style="color:#777799;font-size:12px;">もう1点クリックしてね</span>'
+      : '2点を選ぶと<br>計算結果が表示されます';
+    return;
+  }
+  ph.style.display = 'none'; res.style.display = '';
+  const A = pts3[0], B = pts3[1];
+  const vyA = parseFloat(A.vy.toFixed(2)), vyB = parseFloat(B.vy.toFixed(2));
+  const tA  = parseFloat(A.t.toFixed(2)),  tB  = parseFloat(B.t.toFixed(2));
+  const dvY = vyB - vyA, dt = tB - tA, acc = dvY / dt;
+  const fmtVy = function(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + ' m/s ' + (v >= 0 ? '↑' : '↓'); };
+  res.innerHTML = `
+    <div style="color:#8888bb;font-size:12px;margin-bottom:8px;">選んだ2点の計算</div>
+    <hr class="calc-divider">
+    <div class="calc-section"><span style="color:#4488ff;font-weight:bold;">🔵 点A</span>
+      <span class="calc-label"> t = ${tA.toFixed(2)} 秒</span><br>
+      <span class="calc-val" style="color:#4488ff;">&nbsp;タテ方向の速度 = ${fmtVy(vyA)}</span></div>
+    <div class="calc-section"><span style="color:#ff8844;font-weight:bold;">🟠 点B</span>
+      <span class="calc-label"> t = ${tB.toFixed(2)} 秒</span><br>
+      <span class="calc-val" style="color:#ff8844;">&nbsp;タテ方向の速度 = ${fmtVy(vyB)}</span></div>
+    <hr class="calc-divider">
+    <div class="calc-section"><div class="calc-label">速度の変化</div>
+      <div class="calc-val">Δvy = ${vyB>=0?'+':''}${vyB.toFixed(2)} − (${vyA>=0?'+':''}${vyA.toFixed(2)})<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= ${dvY>=0?'+':''}${dvY.toFixed(2)} m/s</div></div>
+    <div class="calc-section"><div class="calc-label">時間の変化</div>
+      <div class="calc-val">Δt = ${tB.toFixed(2)} − ${tA.toFixed(2)}<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;= ${dt.toFixed(2)} 秒</div></div>
+    <hr class="calc-divider">
+    <div class="calc-section" style="text-align:center;"><div class="calc-label">平均加速度</div>
+      <div class="calc-val">a = Δvy ÷ Δt<br>&nbsp;&nbsp;= ${dvY.toFixed(2)} ÷ ${dt.toFixed(2)}</div>
+      <span class="calc-result">${acc.toFixed(2)} m/s²</span>
+      <span class="calc-result-sub">（下向きに ${Math.abs(acc).toFixed(2)} m/s²）</span></div>
+    <hr class="calc-divider">
+    <button class="reset-btn" onclick="reset3()">↺ もう一度選ぶ</button>`;
+}
+
+function reset3() {
+  pts3 = [];
+  anim3State = 'idle';
+  updateCalc3();
+  startAnim3(); // もう一度ボールを飛ばす
+}
+
+document.getElementById('c3').addEventListener('click', function(e) {
+  if (anim3State !== 'interactive' || pts3.length >= 2) return;
+  const rect = this.getBoundingClientRect();
+  const cx = (e.clientX - rect.left) * 580 / rect.width;
+  const t = Math.max(0.1, Math.min(M3.T - 0.1, (cx - M3.X0) / (VX0 * M3.SX)));
+  if (pts3.length === 1 && Math.abs(t - pts3[0].t) < 0.3) { showToast(); return; }
+  pts3.push({ t, x: arcX3(t), y: arcY3(t), vy: VY0 - M3.g * t });
+  pts3.sort(function(a, b) { return a.t - b.t; });
+  pulse3 = { idx: pts3.length - 1, r: 5 };
+  animPulse3();
+  if (pts3.length === 2) updateCalc3();
+  drawScene3();
+});
+
+function animPulse3() {
+  if (!pulse3) return;
+  pulse3.r -= 0.5;
+  if (pulse3.r <= 0) { pulse3 = null; drawScene3(); return; }
+  drawScene3(); requestAnimationFrame(animPulse3);
+}
+
+// ══════════════════════════════════════════════════════
+// ④ 惑星と重力加速度
+// ══════════════════════════════════════════════════════
+// Scale: earth fills ~80% of canvas width; earth apex at ~50% of sky height
+const _eMaxX = VX0 * 2 * VY0 / G_EARTH;  // Earth max horizontal ≈ 179m
+const _eMaxH = VY0 * VY0 / (2 * G_EARTH); // Earth max height ≈ 25.8m
+const C4 = {
+  W: 720, H: 340, X0: 52, GND: 290,
+  SX: (720 * 0.8 - 52) / _eMaxX,   // Earth reaches 80% of canvas
+  SY: 130 / _eMaxH                  // Earth apex at 130px (≈45% of sky=290)
+};
+let anim4State = 'idle', anim4t = 0, anim4Id = null;
+const ANIM4_SPEED = 2; // 2× sim speed (slow enough to follow each ball)
+
+function arcX4(t) { return C4.X0 + VX0 * t * C4.SX; }
+function arcY4(t, g) { return C4.GND - (VY0 * t - 0.5 * g * t * t) * C4.SY; }
+
+function startAnim4() {
+  if (anim4State === 'animating') return;
+  anim4State = 'animating'; anim4t = 0;
+  document.getElementById('btn-start4').disabled = true;
+  // Run until Mars lands (longest planet still partially visible on screen)
+  const marsT = 2 * VY0 / PLANETS.mars.g;
+  const earthT = 2 * VY0 / PLANETS.earth.g;
+  const stopAt = marsT; // run until Mars lands
+  const dt = 1 / 60;
+  function tick() {
+    anim4t = Math.min(anim4t + dt * ANIM4_SPEED, stopAt + 1);
+    drawScene4(anim4t);
+    if (anim4t < stopAt + 0.5) {
+      anim4Id = requestAnimationFrame(tick);
+    } else {
+      anim4State = 'done';
+      drawScene4(anim4t);
+      document.getElementById('btn-start4').disabled = false;
+    }
+  }
+  anim4Id = requestAnimationFrame(tick);
+}
+
+function drawScene4(simT) {
+  const cvs = document.getElementById('c4');
+  const ctx = cvs.getContext('2d');
+  const W = C4.W, H = C4.H, GND = C4.GND;
+
+  ctx.clearRect(0, 0, W, H);
+  const sky = ctx.createLinearGradient(0, 0, 0, GND);
+  sky.addColorStop(0, '#04040f'); sky.addColorStop(1, '#0d1a35');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, GND);
+
+  ctx.fillStyle = '#fff';
+  [[38,18],[95,9],[172,38],[255,14],[338,27],[415,7],[495,42],[590,17],[695,25],[55,52],[148,45],[298,50],[640,38]].forEach(function(s) {
+    ctx.beginPath(); ctx.arc(s[0], s[1], 0.7, 0, Math.PI * 2); ctx.fill();
+  });
+
+  const g4 = ctx.createLinearGradient(0, GND, 0, H);
+  g4.addColorStop(0, '#1e4010'); g4.addColorStop(1, '#0d2005');
+  ctx.fillStyle = g4; ctx.fillRect(0, GND, W, H - GND);
+  ctx.fillStyle = '#1a3a0a'; ctx.fillRect(0, GND, W, 3);
+  ctx.fillStyle = '#3a2510'; ctx.beginPath(); ctx.ellipse(C4.X0 + 25, GND + 2, 48, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.fillStyle = '#eeeeee';
+  ctx.beginPath(); ctx.moveTo(C4.X0-8,GND-2); ctx.lineTo(C4.X0+8,GND-2); ctx.lineTo(C4.X0+10,GND+4); ctx.lineTo(C4.X0,GND+8); ctx.lineTo(C4.X0-10,GND+4); ctx.closePath(); ctx.fill(); ctx.restore();
+  drawBatter(ctx, C4.X0 + 2, GND);
+
+  const ORDER = ['moon', 'mars', 'venus', 'earth', 'jupiter'];
+  for (const key of ORDER) {
+    const pl = PLANETS[key];
+    const T = 2 * VY0 / pl.g;
+
+    // Full trajectory (dim dashed)
+    ctx.save();
+    ctx.globalAlpha = 0.22; ctx.strokeStyle = pl.color; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const t = T * i / 180, x = arcX4(t);
+      if (x > W + 20) break;
+      i === 0 ? ctx.moveTo(x, arcY4(t, pl.g)) : ctx.lineTo(x, arcY4(t, pl.g));
+    }
+    ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+
+    // Find best visible label position (highest point within canvas bounds)
+    {
+      const T = 2 * VY0 / pl.g;
+      let lx = -1, ly = GND;
+      for (let i = 1; i <= 200; i++) {
+        const t = T * i / 200;
+        const cx = arcX4(t), cy = arcY4(t, pl.g);
+        if (cx > W - 4) break;
+        if (cy > 8 && cy < ly) { ly = cy; lx = cx; }
+        if (cy < 8) break;
+      }
+      if (lx > 0) {
+        ctx.save();
+        ctx.globalAlpha = anim4State === 'idle' ? 0.45 : 1;
+        ctx.fillStyle = pl.color; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+        ctx.shadowColor = pl.color; ctx.shadowBlur = 5;
+        ctx.fillText(pl.name, lx, Math.max(14, ly - 8));
+        ctx.restore();
+      }
+    }
+
+    // Ball animation
+    if (anim4State !== 'idle') {
+      const ballT = Math.min(simT, T);
+      const landed = simT > T;
+      const bx = arcX4(ballT);
+      if (bx <= W + 8) {
+        if (!landed) {
+          // Trail
+          ctx.save();
+          for (let i = 10; i >= 1; i--) {
+            const tt = Math.max(0, ballT - i * 0.07);
+            const tx4 = arcX4(tt), ty4 = arcY4(tt, pl.g);
+            if (tx4 > W + 8) continue;
+            ctx.globalAlpha = (11 - i) / 11 * 0.35;
+            ctx.fillStyle = pl.color; ctx.beginPath(); ctx.arc(tx4, ty4, 3, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          // Ball
+          ctx.save();
+          ctx.fillStyle = pl.color; ctx.shadowColor = pl.color; ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(bx, arcY4(ballT, pl.g), 6, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.beginPath(); ctx.arc(bx, arcY4(ballT, pl.g), 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          // Landed dot on ground
+          const landX = Math.min(arcX4(T), W - 8);
+          ctx.save();
+          ctx.fillStyle = pl.color; ctx.shadowColor = pl.color; ctx.shadowBlur = 5;
+          ctx.beginPath(); ctx.arc(landX, GND - 4, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      }
+    }
+  }
+
+  if (anim4State === 'idle') {
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, 28);
+    ctx.fillStyle = '#aaaacc'; ctx.font = '14px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText('「ボールを打つ！」を押すと4つの惑星で同時にボールが飛びます', W / 2, 19);
+  }
+}
+
+function buildPlanetInfo() {
+  const earthFlight = VX0 * 2 * VY0 / G_EARTH;
+  document.getElementById('planet-info').innerHTML =
+    '<div style="color:#8888bb;font-size:13px;margin-bottom:10px;line-height:1.6;">各惑星の重力加速度と飛距離の比較<br><span style="font-size:12px;">（地球の飛距離 ' + earthFlight.toFixed(0) + ' m を基準とする）</span></div>' +
+    Object.entries(PLANETS).map(function(entry) {
+      const key = entry[0], pl = entry[1];
+      const flight = VX0 * 2 * VY0 / pl.g;
+      const ratio  = flight / earthFlight;
+      const pct    = Math.min(100, (pl.g / 25) * 100);
+      const cmp    = key === 'earth'
+        ? '（基準：飛距離 ' + earthFlight.toFixed(0) + ' m）'
+        : '地球の <b style="color:' + pl.color + '">' + ratio.toFixed(1) + ' 倍</b> の飛距離（' + flight.toFixed(0) + ' m）';
+      return '<div class="planet-card" style="border-color:' + pl.color + '55;">' +
+        '<div class="planet-card-name" style="color:' + pl.color + ';">' + pl.name + '</div>' +
+        '<div class="planet-card-g">重力加速度 g = ' + pl.g + ' m/s²</div>' +
+        '<div class="gbar-wrap"><div class="gbar" style="width:' + pct + '%;background:' + pl.color + ';"></div></div>' +
+        '<div class="planet-card-cmp">' + cmp + '</div></div>';
+    }).join('');
+}
+
+// ── SHARED DRAW HELPERS ──
+function drawArrowhead(ctx,x,y,up){const sz=7;ctx.beginPath();if(up){ctx.moveTo(x,y);ctx.lineTo(x-sz,y+sz*1.5);ctx.lineTo(x+sz,y+sz*1.5);}else{ctx.moveTo(x,y);ctx.lineTo(x-sz,y-sz*1.5);ctx.lineTo(x+sz,y-sz*1.5);}ctx.closePath();ctx.fill();}
+function drawGlowDot(ctx,x,y,r,color,pulse){const pr=r+(pulse||0);ctx.save();ctx.shadowColor=color;ctx.shadowBlur=18;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,pr,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}
+function drawVyArrow(ctx,x,y,vy,color){const len=Math.min(80,Math.max(10,Math.abs(vy)*4)),up=vy>=0,tipY=up?y-len:y+len;ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.5;ctx.shadowColor=color;ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,tipY);ctx.stroke();drawArrowhead(ctx,x,tipY,up);ctx.restore();}
+function drawPointTag(ctx,x,y,label,t,vy,color,W){const ir=x>W*0.52,bw=138,bh=58,bx=ir?x-bw-18:x+18,by=y-bh/2-8;ctx.save();ctx.fillStyle='rgba(4,4,18,0.88)';ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,5):ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();ctx.strokeStyle=color+'55';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(ir?bx+bw:bx,by+bh/2);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);ctx.shadowColor=color;ctx.shadowBlur=6;ctx.fillStyle=color;ctx.font='bold 14px Segoe UI';ctx.textAlign='left';ctx.fillText(label,bx+8,by+18);ctx.shadowBlur=0;ctx.fillStyle='#aaaacc';ctx.font='11px Segoe UI';ctx.fillText('t = '+t.toFixed(2)+' s',bx+8,by+33);ctx.fillStyle=color;ctx.fillText('タテ速度 '+(vy>=0?'+':'')+vy.toFixed(2)+'m/s '+(vy>=0?'↑':'↓'),bx+8,by+50);ctx.restore();}
+function drawLightPole(ctx,x,gy){ctx.save();ctx.strokeStyle='#888899';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy-110);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-18,gy-110);ctx.lineTo(x+18,gy-110);ctx.stroke();[-14,-5,5,14].forEach(function(d){const lx=x+d;ctx.shadowColor='#ffffcc';ctx.shadowBlur=14;ctx.fillStyle='#ffff99';ctx.fillRect(lx-3,gy-116,6,8);ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,220,0.04)';ctx.beginPath();ctx.moveTo(lx,gy-108);ctx.lineTo(lx-30,gy);ctx.lineTo(lx+30,gy);ctx.closePath();ctx.fill();});ctx.restore();}
+function drawBatter(ctx,x,gy0){const gy=gy0-2;ctx.save();ctx.strokeStyle='#ddddff';ctx.fillStyle='#ddddff';ctx.lineWidth=2;ctx.shadowColor='#aaaaff';ctx.shadowBlur=4;ctx.beginPath();ctx.arc(x+4,gy-50,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3355aa';ctx.beginPath();ctx.ellipse(x+4,gy-56,9,5,-0.3,0,Math.PI);ctx.fill();ctx.beginPath();ctx.ellipse(x+11,gy-54,5,3,0.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ddddff';ctx.shadowBlur=0;[[[x+4,gy-43],[x+2,gy-22]],[[x+2,gy-22],[x-6,gy]],[[x+2,gy-22],[x+10,gy]],[[x+4,gy-38],[x-8,gy-48]],[[x+4,gy-38],[x+14,gy-50]]].forEach(function(seg){ctx.beginPath();ctx.moveTo(seg[0][0],seg[0][1]);ctx.lineTo(seg[1][0],seg[1][1]);ctx.stroke();});ctx.strokeStyle='#cc8844';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-6,gy-45);ctx.lineTo(x+28,gy-72);ctx.stroke();ctx.restore();}
+function drawTinyPitcher(ctx,x,gy0){const gy=gy0-2;ctx.save();ctx.strokeStyle='#999aaa';ctx.fillStyle='#999aaa';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,gy-22,4,0,Math.PI*2);ctx.fill();[[[x,gy-18],[x,gy-6]],[[x,gy-15],[x-7,gy-10]],[[x,gy-15],[x+5,gy-10]],[[x,gy-6],[x-4,gy]],[[x,gy-6],[x+4,gy]]].forEach(function(seg){ctx.beginPath();ctx.moveTo(seg[0][0],seg[0][1]);ctx.lineTo(seg[1][0],seg[1][1]);ctx.stroke();});ctx.restore();}
+
+// ── TOAST ──
+let toastTimer = null;
+function showToast() { const t = document.getElementById('toast'); t.classList.add('show'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2000); }
+
+// ── INIT ──
+switchTab(1);
+</script>
+</body>
+</html>
